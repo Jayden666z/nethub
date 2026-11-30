@@ -13,6 +13,7 @@ import {
   VPS_FAQ,
   AIRPORTS_FAQ,
 } from '../shared/seo.js';
+import { PINNED_AIRPORTS } from '../shared/custom-airports.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
@@ -310,7 +311,11 @@ async function main() {
     const html = await fetchHtml(`/jichang/page/${page}`);
     return parseAirportsPage(html).items;
   });
-  const airports = dedupeById([...airportsFirst.items, ...airportsRest.flat()]);
+  const airports = dedupeById([
+    ...PINNED_AIRPORTS,
+    ...airportsFirst.items,
+    ...airportsRest.flat(),
+  ]);
   console.log(`[nethub-sync] Parsed ${airports.length} airports across ${airportsFirst.totalPages} pages.`);
 
   const syncedAt = new Date().toISOString();

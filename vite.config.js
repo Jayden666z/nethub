@@ -5,6 +5,7 @@ import {
   isAllowedDetailPath,
   parseDetailByPath,
 } from './shared/parsers.js';
+import { getCustomAirportDetail } from './shared/custom-airports.js';
 
 function localDetailApiPlugin() {
   return {
@@ -18,6 +19,15 @@ function localDetailApiPlugin() {
             res.statusCode = 400;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.end(JSON.stringify({ error: 'Invalid detail path' }));
+            return;
+          }
+
+          const customDetail = getCustomAirportDetail(rawPath);
+          if (customDetail) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=300');
+            res.end(JSON.stringify(customDetail));
             return;
           }
 

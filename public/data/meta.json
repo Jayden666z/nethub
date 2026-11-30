@@ -5,7 +5,7 @@
   "counts": {
     "apps": 258,
     "vps": 750,
-    "airports": 391
+    "airports": 392
   },
   "facets": {
     "appTypes": {
@@ -457,6 +457,6 @@
         "count": 2
       }
     ],
-    "airportCount": 391
+    "airportCount": 392
   }
 }

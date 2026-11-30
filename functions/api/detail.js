@@ -3,6 +3,7 @@ import {
   isAllowedDetailPath,
   parseDetailByPath,
 } from '../../shared/parsers.js';
+import { getCustomAirportDetail } from '../../shared/custom-airports.js';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -17,6 +18,17 @@ export async function onRequestGet(context) {
       JSON.stringify({ error: 'Invalid detail path' }),
       { status: 400, headers: JSON_HEADERS }
     );
+  }
+
+  const customDetail = getCustomAirportDetail(rawPath);
+  if (customDetail) {
+    return new Response(JSON.stringify(customDetail), {
+      status: 200,
+      headers: {
+        ...JSON_HEADERS,
+        'Cache-Control': 'public, max-age=600, s-maxage=3600',
+      },
+    });
   }
 
   const upstreamUrl = `${SOURCE_ORIGIN}${rawPath}`;

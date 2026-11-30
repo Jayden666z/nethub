@@ -13,19 +13,21 @@ import {
 import { Avatar } from './Avatar.jsx';
 import { findCachedPreview } from '../hooks/useCatalogData.js';
 import { applyClientSeo } from '../utils/seo.js';
+import { getCustomAirportDetail } from '../../shared/custom-airports.js';
 
 const detailCache = new Map();
 
 export function DetailView({ path, onBack }) {
   const preview = useMemo(() => findCachedPreview(path), [path]);
-  const [detail, setDetail] = useState(() => detailCache.get(path) || null);
-  const [loading, setLoading] = useState(() => !detailCache.has(path));
+  const initialDetail = detailCache.get(path) || getCustomAirportDetail(path);
+  const [detail, setDetail] = useState(() => initialDetail || null);
+  const [loading, setLoading] = useState(() => !initialDetail);
   const [error, setError] = useState(null);
   const [activePlatform, setActivePlatform] = useState('all');
   const [lightboxSrc, setLightboxSrc] = useState(null);
 
   useEffect(() => {
-    if (detailCache.has(path)) return;
+    if (detailCache.has(path) || getCustomAirportDetail(path)) return;
 
     let active = true;
     fetch(`/api/detail?path=${encodeURIComponent(path)}`)
@@ -105,7 +107,7 @@ export function DetailView({ path, onBack }) {
           rel="noopener noreferrer"
           className="source-pill-link"
         >
-          <span>查看原始资料 (huarun.win)</span>
+          <span>{detail?.sourceLabel || '查看原始资料 (huarun.win)'}</span>
           <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>

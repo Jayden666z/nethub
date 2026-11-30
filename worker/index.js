@@ -8,6 +8,7 @@ import {
   buildRouteSeo,
   renderSeoHeadTags,
 } from '../shared/seo.js';
+import { getCustomAirportDetail } from '../shared/custom-airports.js';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -47,6 +48,11 @@ async function fetchAssetJson(env, requestUrl, assetPath) {
 }
 
 async function fetchUpstreamDetail(rawPath, timeoutMs = 6000) {
+  const customDetail = getCustomAirportDetail(rawPath);
+  if (customDetail) {
+    return { status: 200, data: customDetail };
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
